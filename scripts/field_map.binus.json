@@ -1,0 +1,45 @@
+{
+  "title": [
+    "title"
+  ],
+  "code": [
+    "code"
+  ],
+  "archive_id": [
+    "archiveId"
+  ],
+  "issuer": [
+    "administrator",
+    "institution"
+  ],
+  "institution": [
+    "institution"
+  ],
+  "category": [
+    "category"
+  ],
+  "description": [
+    "description"
+  ],
+  "outcomes": [
+    "learningOutcomes"
+  ],
+  "url": [
+    "url"
+  ],
+  "price": [
+    "price"
+  ],
+  "hours": [
+    "duration"
+  ],
+  "level": [
+    "level"
+  ],
+  "provider_type": [
+    "administrator"
+  ],
+  "credit_options": [
+    "creditOptions"
+  ]
+}
