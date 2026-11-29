@@ -2,7 +2,7 @@
 // Top bar and footer. Client components only for the active-nav highlight and the export button.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { exportRatings } from '@/lib/store';
+import { exportReviews } from '@/lib/store';
 import { download } from './Toast';
 
 const Logo = () => (
@@ -36,10 +36,10 @@ export function Footer({ dataset }: { dataset: string }) {
   return (
     <footer className="footer">
       <p>Student prototype for STACK 2026. Not an official Binus system.</p>
-      <p>No login. Your progress stays in this browser. Ratings are anonymous and shared, so they help rank certificates for other students.</p>
+      <p>No login. Your paths, progress and certificate proof stay in this browser. Reviews are anonymous and shared with other students.</p>
       <p>
-        <button type="button" onClick={() => download('beepath-my-ratings.json', JSON.stringify(exportRatings(dataset), null, 2), 'application/json')}>
-          Export my ratings (JSON)
+        <button type="button" onClick={() => download('beepath-my-reviews.json', JSON.stringify(exportReviews(dataset), null, 2), 'application/json')}>
+          Export my reviews (JSON)
         </button>
       </p>
     </footer>

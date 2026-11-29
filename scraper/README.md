@@ -64,13 +64,13 @@ An `archive.json` record:
 }
 ```
 
-Only certificate fields are kept. The page header (your name and student ID) and the thumbnail links (signed URLs that expire within an hour) are never stored. The archive has **no price, provider URL or category**. Its "Category" search option is broken on the site itself.
+Only certificate fields are kept. The page header (your name and student ID) and the thumbnail links (signed URLs that expire within an hour) are never stored. Some archive text is shown from the signed-in student's point of view: course-credit lists mark courses "(Not in your curriculum)", and the list label "Non Credit Earning Only" may also depend on your curriculum. The scraper saves what the page shows; the importer removes those markers and does not import that label. The archive has **no price, provider URL or category**. Its "Category" search option is broken on the site itself.
 
 ## Next step
 
 ```bash
 npm run import -- raw/binus-archive/archive.json --out data/binus --field-map scripts/field_map.binus.json
-npm run tag -- --dataset binus --limit 40
+npm run tag -- --dataset binus --sample 40
 ```
 
 Then follow the main README ("From the Binus archive to the app").

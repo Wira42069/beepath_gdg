@@ -2,11 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArchiveFilters } from '@/components/ArchiveFilters';
 import { toQuery, type ArchiveFilterValues } from '@/lib/archiveQuery';
-import { CertDetails, CertFacts, CertMeta, CompleteActions } from '@/components/CertParts';
+import { CertCard } from '@/components/CertCard';
 import { CONFIG } from '@/lib/config';
 import { current } from '@/lib/data';
-import { safeUrl } from '@/lib/format';
-import { matchLabel } from '@/lib/ranking';
+import { certHref } from '@/lib/links';
 import { getCategories, getSkillsForCerts, searchArchive } from '@/lib/repo';
 import { availableRoles, skillById } from '@/lib/roles';
 
@@ -44,7 +43,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
       <div className="role-head">
         <Link className="back" href="/">← All roles</Link>
         <h1>Certificate archive</h1>
-        <p className="tagline">Search all {info.certificates} entries. Pick a skill to filter by career relevance and rank by fit.</p>
+        <p className="tagline">Search all {info.certificates} entries. Pick a stage to see what BeePath recommends for it, best fit first. Open any certificate for its full details.</p>
       </div>
       <ArchiveFilters
         values={values}
@@ -60,30 +59,18 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
       {!result.rows.length ? (
         <p className="empty">Nothing matches these filters. Clear a filter to see more.</p>
       ) : (
-        <ul className="certs plain" id="arch-list">
-          {result.rows.map(({ cert: c, relevance }) => {
-            const skills = (matched[c.id] ?? []).map((m) => skillById.get(m.skillId)).filter((s) => s && s.roleId && availableRoles().some((r) => r.id === s.roleId));
-            const url = safeUrl(c.url);
+        <ul className="ccards" id="arch-list">
+          {result.rows.map(({ cert: c, relevance, agg }) => {
+            const skills = (matched[c.id] ?? []).map((m) => skillById.get(m.skillId)).filter((s) => s && availableRoles().some((r) => r.id === s.roleId));
             return (
-              <li className="cert plain" key={c.id}>
-                <div>
-                  <h4>{c.title}</h4>
-                  <CertMeta c={c}>
-                    {c.category && <span className="badge">{c.category}</span>}
-                    {relevance != null && <span className="badge match">{matchLabel(relevance)}</span>}
-                  </CertMeta>
-                  {c.description && <p className="cdesc">{c.description.length > 260 ? `${c.description.slice(0, 260).trimEnd()}…` : c.description}</p>}
-                  <CertFacts c={c} />
-                  {c.description && c.description.length > 260 && <CertDetails c={c} />}
-                  <p className="rating-line">
-                    {skills.length ? `Matched to: ${skills.map((s) => s!.name).join(', ')}` : 'Not matched to a skill in the available roles'}
-                  </p>
-                  <div className="cert-actions">
-                    {url && <a className="btn ghost" href={url} target="_blank" rel="noopener noreferrer">View certificate ↗</a>}
-                    <CompleteActions cert={c} skillId={values.skill || skills[0]?.id || null} />
-                  </div>
-                </div>
-              </li>
+              <CertCard
+                key={c.id}
+                cert={c}
+                agg={agg}
+                relevance={relevance}
+                href={values.skill ? certHref(c.id, { stage: values.skill }) : certHref(c.id, { archive: true })}
+                extra={<span className="fine">{skills.length ? `Recommended in: ${skills.map((s) => s!.name).join(', ')}` : 'Not recommended in any stage yet'}</span>}
+              />
             );
           })}
         </ul>

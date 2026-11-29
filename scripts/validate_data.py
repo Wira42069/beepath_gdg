@@ -98,6 +98,9 @@ def check_dataset(name, skills):
             warn(f"{tag} {cid}: code {c['code']!r} does not look like a Binus archive code (CERT123456)")
         if c.get("careerRelevant") not in (None, True, False):
             err(f"{tag} {cid}: careerRelevant must be true, false or absent")
+        co = c.get("creditOptions")
+        if co is not None and not (isinstance(co, list) and all(isinstance(o, dict) for o in co)):
+            err(f"{tag} {cid}: creditOptions must be a list of objects or absent")
         h = c.get("hours")
         if h is not None and not (isinstance(h, (int, float)) and h > 0):
             err(f"{tag} {cid}: hours must be null or a positive number")
@@ -112,6 +115,8 @@ def check_dataset(name, skills):
             err(f"{tag} mapping points to unknown certificate {cid!r}")
         if sid not in skills:
             err(f"{tag} mapping points to unknown skill {sid!r}")
+        if m.get("method") not in ("manual", "keyword", "llm"):
+            err(f"{tag} mapping {cid}->{sid}: method must be manual, keyword or llm")
         if not (isinstance(rel, (int, float)) and 0 <= rel <= 1):
             err(f"{tag} mapping {cid}->{sid}: relevance must be between 0 and 1")
         if (cid, sid) in pairs:
@@ -129,17 +134,25 @@ def check_dataset(name, skills):
 
 
 def check_seed(skills, datasets):
-    seed = load(DATA / "seed_ratings.json")
+    seed = load(DATA / "seed_reviews.json")
     if not isinstance(seed, list):
         return
+    known = set()
+    for name in datasets:
+        certs = load(DATA / name / "certificates.json")
+        if isinstance(certs, list):
+            known.update(c.get("id") for c in certs)
     for i, r in enumerate(seed):
-        if r.get("skillId") not in skills:
-            err(f"seed_ratings.json[{i}]: unknown skill {r.get('skillId')!r}")
+        if r.get("certificateId") not in known:
+            warn(f"seed_reviews.json[{i}]: certificate {r.get('certificateId')!r} is not in any dataset checked")
         if not (isinstance(r.get("stars"), int) and 1 <= r["stars"] <= 5):
-            err(f"seed_ratings.json[{i}]: stars must be an integer 1-5")
-        if not isinstance(r.get("relevant"), bool):
-            err(f"seed_ratings.json[{i}]: relevant must be true or false")
-    print(f"seed_ratings.json: {len(seed)} ratings" + (" (empty: ratings start from zero)" if not seed else ""))
+            err(f"seed_reviews.json[{i}]: stars must be an integer 1-5")
+        c = r.get("comment")
+        if c is not None and not (isinstance(c, str) and len(c) <= 500):
+            err(f"seed_reviews.json[{i}]: comment must be text of at most 500 characters")
+        if isinstance(c, str) and (EMAIL.search(c) or LONG_NUMBER.search(c)):
+            err(f"seed_reviews.json[{i}]: comment looks like it contains an email or ID number")
+    print(f"seed_reviews.json: {len(seed)} reviews" + (" (empty: reviews start from zero)" if not seed else ""))
 
 
 def main():

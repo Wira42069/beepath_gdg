@@ -1,4 +1,4 @@
-import type { Certificate, Price } from './types';
+import type { Certificate, CreditOption, Price } from './types';
 
 /** Certificate data comes from a scrape, so only http(s) links are ever rendered. */
 export function safeUrl(u: string | null | undefined): string | null {
@@ -19,7 +19,9 @@ export function fmtPrice(p: Price | null): string | null {
 
 export function fmtDuration(c: Pick<Certificate, 'hours' | 'durationText'>): string | null {
   if (typeof c.hours === 'number') return `about ${c.hours} h`;
-  return c.durationText || null;
+  if (!c.durationText) return null;
+  // Some archive entries give a number without a unit ("73"); say so instead of guessing.
+  return /^[\d.,\s-]+$/.test(c.durationText) ? `${c.durationText.trim()} (no unit given)` : c.durationText;
 }
 
 export const starsText = (avg: number) => '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
@@ -35,3 +37,8 @@ export const thisMonth = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
+
+/** Binus courses this certificate can earn credit for (whether it counts depends on each student's curriculum). */
+export function creditCourses(c: Pick<Certificate, 'creditOptions'>): CreditOption[] {
+  return (c.creditOptions ?? []).filter((o) => o.courses && o.mapId !== 'noncredit');
+}

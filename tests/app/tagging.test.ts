@@ -98,3 +98,32 @@ describe('applying tags', () => {
     expect(T.reviewSample(ids.slice(0, 10))).toHaveLength(10);
   });
 });
+
+describe('API errors and trial samples', () => {
+  const err = (status: number, message: string) => Object.assign(new Error(message), { status });
+  test('errors are sorted into wait, stop for today, stop now, retry or skip', () => {
+    expect(T.classifyError(err(429, 'Quota exceeded for GenerateRequestsPerMinutePerProjectPerModel'))).toBe('rate');
+    expect(T.classifyError(err(429, 'Quota exceeded for metric GenerateRequestsPerDayPerProjectPerModel-FreeTier'))).toBe('daily');
+    expect(T.classifyError(err(400, 'API key not valid. Please pass a valid API key.'))).toBe('fatal');
+    expect(T.classifyError(err(403, 'Permission denied'))).toBe('fatal');
+    expect(T.classifyError(err(404, 'models/gemini-x is not found'))).toBe('fatal');
+    expect(T.classifyError(err(400, 'Request payload size exceeds the limit'))).toBe('skip');
+    expect(T.classifyError(err(503, 'Service unavailable'))).toBe('retry');
+    expect(T.classifyError(new SyntaxError('Unexpected token'))).toBe('retry');
+    expect(T.classifyError(new Error('fetch failed'))).toBe('retry');
+  });
+
+  test('retry delay is read from the answer when Gemini gives one', () => {
+    expect(T.retryDelayMs(err(429, '... "retryDelay": "37s" ...'))).toBe(37000);
+    expect(T.retryDelayMs(err(429, 'no hint'))).toBeNull();
+  });
+
+  test('trial sample: exactly n, spread out, and the same every time', () => {
+    const ids = Array.from({ length: 3000 }, (_, i) => `id${i}`);
+    const s = T.trialSample(ids, 40);
+    expect(s).toHaveLength(40);
+    expect(T.trialSample([...ids].reverse(), 40)).toEqual(s);
+    const positions = s.map((id: string) => Number(id.slice(2)));
+    expect(Math.max(...positions) - Math.min(...positions)).toBeGreaterThan(2000);
+  });
+});

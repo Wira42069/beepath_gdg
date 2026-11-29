@@ -51,9 +51,9 @@ export function ArchiveFilters({ values, skillGroups, categories, hasPrices, has
       <label>Search{' '}
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, code, issuer, topic" aria-label="Search certificates" maxLength={100} />
       </label>
-      <label>Skill{' '}
-        <select aria-label="Filter by skill" value={v.skill} onChange={(e) => apply({ ...v, skill: e.target.value })}>
-          <option value="">Any skill</option>
+      <label>Stage{' '}
+        <select aria-label="Filter by stage" value={v.skill} onChange={(e) => apply({ ...v, skill: e.target.value })}>
+          <option value="">Any stage</option>
           {skillGroups.map((g) => (
             <optgroup key={g.role} label={g.role}>
               {g.skills.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

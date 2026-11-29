@@ -1,7 +1,9 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 import { TopBar, Footer } from '@/components/Chrome';
+import { NavTracker } from '@/components/Nav';
 import { ToastProvider } from '@/components/Toast';
 import { current } from '@/lib/data';
 
@@ -37,6 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en">
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <Suspense><NavTracker /></Suspense>
         <ToastProvider>
           <TopBar label={info ? info.meta.label || info.meta.dataSource : 'Setup needed'} isSample={info?.isSample ?? true} />
           {info?.isSample && (

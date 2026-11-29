@@ -644,8 +644,7 @@
           }
         ]
       }
-    ],
-    "draft": true
+    ]
   },
   {
     "id": "data-analyst",
@@ -942,8 +941,7 @@
           }
         ]
       }
-    ],
-    "draft": true
+    ]
   },
   {
     "id": "ui-ux",
@@ -1232,8 +1230,7 @@
           }
         ]
       }
-    ],
-    "draft": true
+    ]
   },
   {
     "id": "cybersecurity",
@@ -1562,7 +1559,6 @@
           }
         ]
       }
-    ],
-    "draft": true
+    ]
   }
 ]

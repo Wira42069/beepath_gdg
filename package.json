@@ -11,13 +11,14 @@
     "db:seed": "node scripts/db-seed.mjs",
     "validate": "node scripts/py.mjs scripts/validate_data.py",
     "typecheck": "tsc --noEmit",
-    "test": "npm run validate && vitest run && node --test tests/scraper-unit.test.mjs tests/tagging-cli.test.mjs",
+    "test": "npm run validate && vitest run && node scripts/py.mjs -m unittest discover -s tests -p \"test_*.py\" && node --test tests/scraper-unit.test.mjs tests/tagging-cli.test.mjs",
     "test:scraper": "node --test --test-concurrency=1 tests/scraper.integration.test.mjs",
     "e2e": "node tests/e2e.mjs",
     "scrape": "node scraper/cli.mjs",
     "import": "node scripts/py.mjs scripts/import_scraped.py",
     "tag": "node scripts/tag-gemini.mjs",
-    "links": "node scripts/check_links.mjs"
+    "links": "node scripts/check_links.mjs",
+    "moderate": "node scripts/moderate.mjs"
   },
   "devDependencies": {
     "@google/genai": "3.2.0",

@@ -1,18 +1,18 @@
 // One place to change how the app behaves.
 export const CONFIG = {
-  // Certificates shown per skill before "Show more".
-  TOP_N: 3,
-
   // Ranking weights (see lib/ranking.ts).
   RANK: {
-    wRelevance: 0.7, // how well the certificate matches the skill (team mapping, adjusted by ratings)
-    wRating: 0.3, // average star rating, shrunk toward the prior when there are few ratings
+    wRelevance: 0.7, // how well the certificate matches the stage (fixed match: keyword, AI or hand-made)
+    wRating: 0.3, // average stars from student reviews, shrunk toward the prior when there are few
     priorMean: 3.5, // assumed average stars before any ratings exist
     priorWeight: 3, // how many "virtual ratings" the prior is worth
   },
 
   // Archive page size ("Show more" adds this many).
   ARCHIVE_PAGE: 50,
+
+  // Stage page results per "Show more".
+  STAGE_PAGE: 20,
 };
 
 /**

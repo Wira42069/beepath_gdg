@@ -45,14 +45,22 @@ export type Certificate = {
   sample: boolean;
   /** Set by the offline LLM pass: false = not useful for any tech career path. null = not tagged. */
   careerRelevant: boolean | null;
+  /** Ways to submit it in the Binus app, from the archive's detail page (credit earning and course mapping). */
+  creditOptions: CreditOption[] | null;
 };
+
+export type CreditOption = { mapId?: string; info?: string; certificates?: string; courseInfo?: string; courses?: string; note?: string };
 
 export type MappingMethod = 'manual' | 'keyword' | 'llm';
 
-/** A certificate placed on a skill, with the team's fixed relevance (0..1). */
-export type SkillEntry = { cert: Certificate; skillId: string; relevance: number; method: MappingMethod };
+/** A certificate recommended for a stage (skill), with the fixed match strength (0..1) and why. */
+export type SkillEntry = { cert: Certificate; skillId: string; relevance: number; method: MappingMethod; reason: string | null };
 
-export type RatingAgg = { n: number; sum: number; relYes: number; relN: number };
+/** Review totals for one certificate. Reviews belong to certificates, never to stages. */
+export type ReviewAgg = { n: number; sum: number; comments: number };
+
+/** What other students see of a review: no browser id, no name. */
+export type PublicReview = { id: string; stars: number; comment: string | null; createdAt: string; updatedAt: string };
 
 export type DatasetMeta = {
   dataSource: string;

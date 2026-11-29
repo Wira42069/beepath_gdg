@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Load a dataset (data/<name>/) into the database. Safe to re-run: certificates and mappings
-// are replaced, students' ratings are kept.
+// are replaced, students' reviews are kept.
 //
 //   npm run db:seed                         # data/sample into the local database (.data/beepath.db)
 //   npm run db:seed -- --dataset binus      # real archive data, after scripts/import_scraped.py
@@ -33,9 +33,10 @@ try {
     process.exit(0);
   }
   const r = await seedDataset(client, { dataset, dataDir: path.join(root, 'data') });
-  console.log(`Seeded "${r.dataset}" into the ${where}: ${r.certificates} certificates, ${r.mappings} mappings, ${r.seedRatings} seed ratings.`);
-  if (r.skippedMappings) console.log(`  Skipped ${r.skippedMappings} mappings that point at unknown certificates (run scripts/validate_data.py).`);
-  if (r.studentRatingsKept) console.log(`  Kept ${r.studentRatingsKept} ratings from students.`);
+  console.log(`Seeded "${r.dataset}" into the ${where}: ${r.certificates} certificates, ${r.mappings} matches, ${r.seedReviews} seed reviews.`);
+  if (r.skippedMappings) console.log(`  Skipped ${r.skippedMappings} matches that point at unknown certificates (run scripts/validate_data.py).`);
+  if (r.studentReviewsKept) console.log(`  Kept ${r.studentReviewsKept} reviews from students.`);
+  if (r.orphanReviews) console.log(`  Warning: ${r.orphanReviews} reviews point at certificates that are no longer in this dataset (their ids changed). They are kept but not shown.`);
   if (dataset !== 'sample') console.log(`  Serve it with BEEPATH_DATASET=${dataset}.`);
 } catch (err) {
   console.error(`Seeding failed: ${err.message}`);

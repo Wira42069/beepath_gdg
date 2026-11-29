@@ -153,7 +153,7 @@ export function applyTags(certs, oldMappings, tagsById) {
     const t = tagsById.get(c.id);
     if (!t) continue;
     for (const s of t.skills) {
-      if (!manualPairs.has(`${c.id}|${s.skillId}`)) llm.push({ certificateId: c.id, skillId: s.skillId, relevance: s.relevance, method: 'llm' });
+      if (!manualPairs.has(`${c.id}|${s.skillId}`)) llm.push({ certificateId: c.id, skillId: s.skillId, relevance: s.relevance, method: 'llm', ...(t.reason ? { reason: t.reason } : {}) });
     }
   }
   // Certificates the model has not seen yet keep their keyword suggestions.
@@ -172,4 +172,36 @@ export function chunk(list, size) {
   const out = [];
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
   return out;
+}
+
+/** A spread of `n` certificates from across the whole archive, the same every time. */
+export function trialSample(ids, n, seed = 'beepath-trial') {
+  return reviewSample(ids, 0, n, seed);
+}
+
+/**
+ * What to do about an API error:
+ *   'rate'   per-minute limit: wait and retry the same batch
+ *   'daily'  daily quota used up: stop for today (saved results are kept and applied)
+ *   'fatal'  wrong key, no access, or unknown model: stop now
+ *   'retry'  server or network trouble, or an unreadable answer: retry, then skip the batch
+ *   'skip'   the request itself was refused (e.g. too large): skip this batch
+ */
+export function classifyError(err) {
+  const status = Number(err?.status ?? err?.code ?? 0);
+  const text = String(err?.message ?? err ?? '');
+  if (status === 429 || /RESOURCE_EXHAUSTED/.test(text)) {
+    return /per ?day|PerDay|daily/i.test(text) ? 'daily' : 'rate';
+  }
+  if (status === 401 || status === 403 || status === 404) return 'fatal';
+  if (status === 400 && /API[ _]?key|API_KEY_INVALID|PERMISSION|not found|not supported/i.test(text)) return 'fatal';
+  if (status === 400) return 'skip';
+  if (status >= 500 || err instanceof SyntaxError || /fetch failed|ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket|network/i.test(text)) return 'retry';
+  return 'retry';
+}
+
+/** "retryDelay": "37s" in a 429 answer -> 37000 ms, or null. */
+export function retryDelayMs(err) {
+  const m = /retryDelay"?\s*[:=]\s*"?(\d+(?:\.\d+)?)s/i.exec(String(err?.message ?? ''));
+  return m ? Math.ceil(Number(m[1]) * 1000) : null;
 }

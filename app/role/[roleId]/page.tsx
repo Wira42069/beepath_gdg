@@ -1,19 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react';
-import { RolePath } from '@/components/RolePath';
+import { redirect } from 'next/navigation';
+import { RoleMap } from '@/components/RoleMap';
 import { current } from '@/lib/data';
-import { getRatingAggs, getSkillEntries } from '@/lib/repo';
+import { stageHref } from '@/lib/links';
+import { getSkillCounts } from '@/lib/repo';
 import { findRole } from '@/lib/roles';
 
-type Params = { params: Promise<{ roleId: string }> };
+type Props = { params: Promise<{ roleId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const role = findRole((await params).roleId);
   return { title: role ? `${role.name} · BeePath` : 'BeePath' };
 }
 
-export default async function RolePage({ params }: Params) {
+export default async function RolePage({ params, searchParams }: Props) {
   const role = findRole((await params).roleId);
   if (!role || role.status !== 'available') {
     return (
@@ -23,12 +24,12 @@ export default async function RolePage({ params }: Params) {
       </div>
     );
   }
-  const { db, dataset, info } = await current();
-  const skillIds = role.skills.map((s) => s.id);
-  const [entries, aggs] = await Promise.all([getSkillEntries(db, dataset, skillIds), getRatingAggs(db, dataset, skillIds)]);
-  return (
-    <Suspense>
-      <RolePath role={role} entries={entries} aggs={aggs} hasPrices={info.hasPrices} hasHours={info.hasHours} />
-    </Suspense>
-  );
+  // Old links opened a stage in a side panel: /role/frontend?skill=fe-css
+  const old = (await searchParams).skill;
+  const skillId = Array.isArray(old) ? old[0] : old;
+  if (skillId && role.skills.some((s) => s.id === skillId)) redirect(stageHref(role.id, skillId));
+
+  const { db, dataset } = await current();
+  const counts = await getSkillCounts(db, dataset, role.skills.map((s) => s.id));
+  return <RoleMap role={role} counts={counts} />;
 }

@@ -18,12 +18,12 @@ test('sample dataset is flagged as sample everywhere', () => {
   expect(j('sample/certificates.json').every((c: { sample: boolean; source: string }) => c.sample === true && c.source === 'sample')).toBe(true);
 });
 
-test('seed ratings contain only real, well-formed entries', () => {
-  const seed = j('seed_ratings.json');
+test('seed reviews contain only real, well-formed entries', () => {
+  const seed = j('seed_reviews.json');
   expect(Array.isArray(seed)).toBe(true);
   for (const r of seed) {
-    expect(r.certificateId && r.skillId).toBeTruthy();
-    expect(r.stars >= 1 && r.stars <= 5).toBe(true);
-    expect(typeof r.relevant).toBe('boolean');
+    expect(typeof r.certificateId).toBe('string');
+    expect(Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5).toBe(true);
+    if (r.comment != null) expect(typeof r.comment).toBe('string');
   }
 });
