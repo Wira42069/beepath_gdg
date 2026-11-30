@@ -14,7 +14,7 @@ The full product description is in [docs/BeePath-PRD-v0.3.pdf](docs/BeePath-PRD-
 
 | Piece | State |
 | --- | --- |
-| Five roles: Frontend, Backend, Data Analyst, UI/UX, Cybersecurity (55 stages) | Working. The skill trees were drafted by Claude and approved by it only so work could continue. **That is not a team review: the team must review, correct and own every tree before the originality declaration.** |
+| Five roles: Frontend, Backend, Data Analyst, UI/UX, Cybersecurity (55 stages) | Working. The five career paths come from Binus; the skill trees (stages) were drafted by Claude. The Frontend path was checked against roadmap.sh and current job postings on 30 November 2026; the other four will be checked the same way before tagging. |
 | Path map and stage pages | Working. A full-width map; each stage has its own page with top picks, search (with an option to include the whole archive), sort and filters. |
 | Certificate pages | Working. Full details, the stages that recommend it and why, look-up actions (Google, copy name, copy Binus code), course credit and reviews. |
 | Completion with proof | Working. Students add a file (JPG, JPEG, PNG, TIFF or PDF, up to 5 MB, images at least 700 x 700) or a link. It stays on their device and is not verified. Testers can use a "sample file". |
@@ -26,6 +26,10 @@ The full product description is in [docs/BeePath-PRD-v0.3.pdf](docs/BeePath-PRD-
 | AI tagging | Built and tested against a fake Gemini API. **Not yet run on the real API.** Start with the 40-certificate trial. |
 | Turso and Vercel | Tested only with a local libSQL database. **A remote Turso database and a Vercel deployment have not been tried.** |
 | Sample data | 89 self-authored entries with fictional providers, clearly labelled in the UI. |
+
+## AI assistance
+
+Team members planned the product, ran the research and survey, and directed and prompted the work. Claude (Anthropic) assisted with coding, architecture and design, drafted the skill trees, and helped edit the proposal and tally the survey. Google Gemini (Flash-Lite) is planned for one-time certificate tagging; it has only been tested against a fake API so far.
 
 ## Run it
 
