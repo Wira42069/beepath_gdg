@@ -29,7 +29,7 @@ The full product description is in [docs/BeePath-PRD-v0.3.pdf](docs/BeePath-PRD-
 
 ## AI assistance
 
-Team members planned the product, ran the research and survey, and directed and prompted the work. Claude (Anthropic) assisted with coding, architecture and design, drafted the skill trees, and helped edit the proposal and tally the survey. Google Gemini (Flash-Lite) is planned for one-time certificate tagging; it has only been tested against a fake API so far.
+Team members planned the product, ran the research and survey, and directed and prompted the work. Claude (Anthropic) wrote the code under the team's direction, assisted with architecture and design, drafted the skill trees, and helped edit the proposal and tally the survey. Google Gemini (Flash-Lite) is planned for one-time certificate tagging; it has only been tested against a fake API so far.
 
 ## Run it
 
